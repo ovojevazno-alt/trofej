@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101916">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Trofej">
+  <meta name="format-detection" content="telephone=no">
+  <title>Trofej — kalkulator gađanja</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101916'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23dfbb77' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%23dfbb77' stroke-width='3'/%3E%3Cpath d='M32 6v13m0 26v13M6 32h13m26 0h13' stroke='%23dfbb77' stroke-width='3'/%3E%3C/svg%3E">
+  <style>
+    :root{--bg:#101916;--panel:#19231f;--panel2:#202c26;--line:#344138;--ink:#f5f4ed;--muted:#a5b3a8;--accent:#dfbb77;--accent-dark:#211d13;--green:#9dd5b1;--red:#ffb2a7;--radius:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-synthesis:none;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;min-width:280px;line-height:1.4;background:radial-gradient(ellipse at 50% 0,#26332a55,transparent 520px),var(--bg)}
+    body.modal-open{overflow:hidden}
+    button,input{font:inherit}
+    button{cursor:pointer;touch-action:manipulation;border:0}
+    button:disabled{cursor:default;opacity:.35}
+    button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+    button:active:not(:disabled){transform:translateY(1px)}
+    button svg{pointer-events:none}
+    [hidden]{display:none!important}
+    h1,h2,h3,p{margin:0}
+    svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .wrap{width:min(100%,640px);margin:0 auto;padding-left:20px;padding-right:20px}
+    .topbar{position:sticky;top:0;z-index:5;background:#101916f5;border-bottom:1px solid #34413899;padding-top:env(safe-area-inset-top,0px)}
+    .topbar-inner{height:80px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:11px}
+    .brand svg{width:39px;height:39px;stroke:var(--accent);stroke-width:1.4}
+    .brand-name{font-size:21px;font-weight:850;letter-spacing:3px;line-height:1.2}
+    .brand-tag{display:block;margin-top:3px;color:var(--muted);font-size:10px;letter-spacing:1.65px;text-transform:uppercase}
+    .top-actions{display:flex;align-items:center;gap:6px}
+    .icon-btn{width:44px;height:44px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:14px;display:inline-flex;align-items:center;justify-content:center}
+    main{padding-top:23px;padding-bottom:196px}
+    .eyebrow{font-size:11px;letter-spacing:2px;font-weight:750;text-transform:uppercase;color:var(--accent)}
+    h1{font-size:29px;line-height:1.18;letter-spacing:-.8px;margin-top:7px;font-weight:750}
+    .intro{color:var(--muted);font-size:14px;margin-top:7px}
+    .member-card{margin:22px 0 26px;padding:16px 17px;display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);cursor:pointer;position:relative;min-height:82px}
+    .member-card.on{border-color:#75967d;background:#20352a}
+    .member-icon{color:var(--muted);display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%}
+    .member-card.on .member-icon{color:var(--green);border-color:#496c53}
+    .member-copy{flex:1}
+    .member-copy strong{display:block;font-size:14px;letter-spacing:1.3px}
+    .member-copy span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    .member-card.on .member-copy span{color:#b2d2bc}
+    .member-card input{position:absolute;opacity:0;width:56px;height:40px;right:14px;margin:0;cursor:pointer}
+    .switch{width:50px;height:30px;border-radius:30px;background:#3c4840;position:relative;flex-shrink:0;pointer-events:none}
+    .switch:after{content:"";width:22px;height:22px;left:4px;top:4px;border-radius:50%;position:absolute;background:#d3dad3;transition:transform .15s,background .15s}
+    .member-card input:checked+.switch{background:var(--accent)}
+    .member-card input:checked+.switch:after{transform:translateX(20px);background:var(--accent-dark)}
+    .member-card input:focus-visible+.switch{outline:3px solid var(--accent);outline-offset:5px}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+    .section-head h2{font-size:15px;font-weight:650}
+    .counter-label{font-size:12px;color:var(--muted)}
+    .calibers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .caliber{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:17px;min-height:106px;padding:16px 13px 14px;color:var(--ink);transition:background .12s,border-color .12s}
+    .caliber.has-qty{border-color:#8b7853;background:linear-gradient(120deg,#343323,#252c23)}
+    .caliber-name{display:block;font-size:19px;letter-spacing:-.4px;font-weight:750;padding-right:26px;line-height:1.2}
+    .caliber[data-id="para9"] .caliber-name{font-size:18px}
+    .caliber-desc{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+    .caliber-price{display:block;margin-top:9px;color:var(--muted);font-size:12px}
+    .caliber-plus{position:absolute;right:12px;top:16px;color:#778a7b;width:18px;height:18px}
+    .caliber.has-qty .caliber-plus{color:var(--accent)}
+    .caliber-qty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:11px;border-top:1px solid #71603e66;padding-top:9px;gap:4px}
+    .caliber-qty b{font-size:13px;color:var(--accent);white-space:nowrap}
+    .caliber-qty span{font-size:11px;color:#c8c4af;white-space:nowrap}
+    .hint{margin-top:17px;color:var(--muted);font-size:12px;display:flex;align-items:flex-start;gap:8px}
+    .hint svg{width:16px;height:16px;margin-top:1px}
+    .storage-warning{font-size:12px;color:var(--red);border:1px solid #755248;border-radius:12px;padding:11px 13px;margin-bottom:18px}
+    .dock{position:fixed;z-index:6;bottom:0;left:0;right:0;background:#142019f7;border-top:1px solid var(--line);padding-top:14px;padding-bottom:max(14px,env(safe-area-inset-bottom));box-shadow:0 -12px 36px #09110c66}
+    .dock-content{display:flex;flex-direction:column;gap:12px}
+    .total-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .total-meta{font-size:12px;color:var(--muted)}
+    .total-meta strong{color:var(--ink);font-size:14px;font-weight:650;display:block;margin-bottom:1px}
+    .total-amount{font-size:28px;font-weight:750;letter-spacing:-.8px;line-height:1.2;white-space:nowrap}
+    .total-amount small{font-size:12px;letter-spacing:0;font-weight:550;color:var(--muted);margin-left:4px}
+    .primary{min-height:54px;border-radius:15px;background:var(--accent);color:var(--accent-dark);font-weight:800;letter-spacing:1.1px;font-size:13px;display:flex;justify-content:center;align-items:center;gap:11px;width:100%}
+    .primary svg{width:19px;height:19px}
+    .primary:disabled{background:#485347;color:#adb6ab;opacity:1}
+    .secondary{min-height:50px;padding:12px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:650;display:flex;justify-content:center;align-items:center;gap:8px}
+    .text-btn{color:var(--muted);background:none;min-height:44px;padding:10px;font-size:13px}
+    .text-btn.danger{color:var(--red)}
+    .status-dot{display:inline-block;width:5px;height:5px;border-radius:100%;background:var(--accent);margin-right:5px;vertical-align:middle}
+    .receipt-heading{display:flex;gap:12px;align-items:center;margin:0 0 22px}
+    .receipt-check{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#243a2b;border:1px solid #486a50;color:var(--green)}
+    .receipt-heading h1{font-size:25px;margin-top:4px}
+    .receipt{background:#f5f1e5;color:#1d2a21;border-radius:22px;padding:24px 20px;position:relative;overflow:hidden}
+    .receipt-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:20px;border-bottom:1px dashed #a5ad9c}
+    .receipt-brand{font-size:21px;letter-spacing:3px;font-weight:850}
+    .receipt-date{font-size:11px;color:#63715f;margin-top:4px}
+    .receipt-mode{background:#e1e6d8;border:1px solid #c4cebb;color:#3c553b;font-size:9px;font-weight:800;letter-spacing:.8px;border-radius:7px;padding:6px 7px;white-space:nowrap;margin-top:3px}
+    .receipt-mode.member{background:#d1e3c8;border-color:#a6c099;color:#2d512c}
+    .receipt-list{margin:0;padding:0;list-style:none}
+    .receipt-item{padding:17px 0;border-bottom:1px solid #d9ddce}
+    .receipt-line{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:15px;font-weight:750}
+    .receipt-line span:last-child{white-space:nowrap}
+    .receipt-detail{margin-top:5px;font-size:12px;color:#63715f}
+    .receipt-foot{padding-top:18px}
+    .receipt-count{display:flex;justify-content:space-between;font-size:12px;color:#63715f}
+    .receipt-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px}
+    .receipt-total-label{font-size:12px;letter-spacing:1.2px;font-weight:750}
+    .receipt-total-value{font-weight:850;letter-spacing:-1px;font-size:31px;white-space:nowrap}
+    .receipt-total-value small{font-size:12px;letter-spacing:0;font-weight:650}
+    .receipt-end{font-size:10px;text-align:center;letter-spacing:2px;color:#77816c;margin-top:22px;padding-top:15px;border-top:1px dashed #a5ad9c}
+    .receipt-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+    .edit-btn{margin:10px auto 0;display:flex;align-items:center;gap:6px;justify-content:center;width:100%}
+    .summary-dock-caption{color:var(--muted);font-size:12px;text-align:center;margin-bottom:11px}
+    dialog{color:var(--ink);background:var(--panel);border:1px solid #4e5b4e;border-radius:28px 28px 0 0;box-shadow:0 -20px 90px #0008;width:min(100%,600px);max-width:100%;margin:auto auto 0;padding:0;max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}
+    dialog::backdrop{background:#000b}
+    .sheet-content{padding:9px 22px max(20px,env(safe-area-inset-bottom))}
+    .sheet-grip{width:38px;height:4px;border-radius:8px;background:#4a584c;margin:1px auto 17px}
+    .sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .sheet-heading h2{font-size:27px;letter-spacing:-.7px;line-height:1.2}
+    .sheet-heading .icon-btn{border:0;background:var(--panel2);color:var(--muted);border-radius:50%;width:38px;height:38px}
+    .sheet-price{font-size:13px;color:var(--muted);margin-top:6px}
+    .qty-card{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:15px;border:1px solid var(--line);border-radius:18px;background:#121d17;padding:12px 14px}
+    .step-btn{width:44px;height:46px;border-radius:13px;background:var(--panel2);color:var(--ink);display:grid;place-items:center}
+    .qty-display{text-align:center;line-height:1.1}
+    .qty-display output{font-size:38px;font-weight:750;letter-spacing:-1px;display:block}
+    .qty-display span{color:var(--muted);font-size:11px;margin-top:4px;display:block}
+    .quick-add{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    .quick-add button{min-height:62px;border-radius:15px;background:var(--accent);color:var(--accent-dark);font-size:23px;font-weight:800;letter-spacing:-.7px}
+    .custom-form{margin-top:21px}
+    .custom-form label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+    .custom-row{display:flex;gap:10px}
+    .custom-row input{min-width:0;flex:1;width:100%;min-height:51px;border-radius:14px;border:1px solid #4d5c4d;background:#121d17;color:var(--ink);font-size:16px;padding:10px 14px;outline-offset:1px}
+    .custom-row input::placeholder{color:#7e907f}
+    .custom-row .secondary{min-width:106px}
+    .field-error{font-size:12px;min-height:18px;color:var(--red);margin-top:6px}
+    .sheet-subtotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:17px;border-top:1px solid var(--line);gap:12px}
+    .sheet-subtotal span{font-size:12px;color:var(--muted)}
+    .sheet-subtotal strong{font-size:21px;letter-spacing:-.4px}
+    .sheet-bottom-actions{display:flex;align-items:center;justify-content:space-between;margin:6px -8px 8px;gap:8px}
+    .sheet-bottom-actions .text-btn{font-size:12px;display:flex;align-items:center;gap:5px}
+    .sheet-bottom-actions svg{width:16px;height:16px}
+    .sheet-done{background:var(--panel2);border:1px solid #53634e;color:var(--ink)}
+    .compact-dialog{border-radius:23px;margin:auto;width:calc(100% - 36px);max-width:420px;padding:24px;max-height:90dvh}
+    .compact-dialog h2{font-size:22px;letter-spacing:-.4px}
+    .compact-dialog p{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.6}
+    .compact-dialog .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:23px}
+    .compact-dialog .primary{letter-spacing:0;font-size:14px}
+    .help-list{font-size:14px;color:var(--muted);line-height:1.6;padding-left:22px;margin:16px 0 22px}
+    .help-list li+li{margin-top:9px}
+    .help-list strong{color:var(--ink)}
+    .toast{position:fixed;z-index:1000;left:50%;bottom:max(176px,calc(164px + env(safe-area-inset-bottom)));transform:translateX(-50%);background:#f0ebdb;color:#1d2a21;box-shadow:0 5px 30px #0006;border:1px solid #c5c5ad;border-radius:13px;padding:11px 16px;font-size:13px;font-weight:650;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+    dialog .toast{position:fixed;bottom:20px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    noscript{display:block;padding:25px;color:var(--red);text-align:center}
+    @media(min-width:600px){.wrap{padding-left:28px;padding-right:28px}.calibers{grid-template-columns:repeat(3,minmax(0,1fr))}.caliber{min-height:117px;padding:18px 14px}.caliber-name{font-size:20px}.caliber[data-id="para9"] .caliber-name{font-size:18px}main{padding-top:30px}.receipt{padding:29px}.receipt-total-value{font-size:38px}dialog{margin:auto;border-radius:26px;width:470px}.sheet-content{padding:10px 27px 25px}.sheet-grip{margin-bottom:21px}}
+    @media(max-width:350px){.wrap{padding-left:14px;padding-right:14px}.topbar-inner{height:74px}.brand-name{font-size:18px}.brand-tag{font-size:9px}.brand{gap:8px}.brand svg{width:32px;height:32px}.top-actions{gap:4px}.icon-btn{width:39px;height:42px}.caliber{padding-left:11px;padding-right:11px}.caliber-name{font-size:17px}.caliber[data-id="para9"] .caliber-name{font-size:16px}.caliber-plus{right:9px;width:16px}.caliber-qty{flex-wrap:wrap}.total-amount{font-size:24px}.receipt{padding:20px 16px}.receipt-total-value{font-size:26px}.receipt-mode{font-size:8px;padding:6px}.sheet-content{padding-left:16px;padding-right:16px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+    @media print{html,body{background:white!important;color:black!important;min-width:0}.topbar,.dock,.receipt-actions,.edit-btn,.receipt-heading,.toast,.storage-warning,#calculator,dialog{display:none!important}main{padding:0!important;width:100%!important}#summary{display:block!important}.receipt{background:white;color:black;border:1px solid #ccc;max-width:620px;margin:0 auto;padding:22px}.receipt-mode{color:black;background:white}.receipt-end{margin-bottom:0}}
+  </style>
+</head>
+<body>
+  <svg class="sr-only" aria-hidden="true"><defs>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 5-5 5 5 5M4 10h10a6 6 0 0 1 0 12"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4M12 16h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+  </defs></svg>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="8"/><path d="M24 1v13m0 20v13M1 24h13m20 0h13"/></svg>
+        <div><div class="brand-name">TROFEJ</div><span class="brand-tag">Kalkulator gađanja</span></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="undoBtn" type="button" title="Poništi poslednji unos" aria-label="Poništi poslednji unos" disabled><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <button class="icon-btn" id="resetBtn" type="button" title="Obriši trenutni unos" aria-label="Obriši trenutni unos" disabled><svg aria-hidden="true"><use href="#i-reset"/></svg></button>
+        <button class="icon-btn" id="helpBtn" type="button" title="Kako se koristi" aria-label="Kako se koristi"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <noscript>Za rad kalkulatora uključi JavaScript u pregledaču.</noscript>
+  <main class="wrap">
+    <p id="storageWarning" class="storage-warning" hidden>Pregledač ne može da zapamti unos. Zadrži ovu stranicu otvorenu do završetka gađanja.</p>
+    <section id="calculator" aria-labelledby="mainHeading">
+      <p class="eyebrow">Novo gađanje</p>
+      <h1 id="mainHeading">Svaki metak na broju.</h1>
+      <p class="intro">Izaberi kalibar i dodaj ispucanu municiju.</p>
+      <label class="member-card" id="memberCard">
+        <span class="member-icon"><svg aria-hidden="true"><use href="#i-user"/></svg></span>
+        <span class="member-copy"><strong>ČLAN</strong><span id="memberCaption">Isključeno · redovne cene</span></span>
+        <input type="checkbox" id="memberToggle" aria-label="Član — primeni članske cene">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <div class="section-head"><h2>Izaberi kalibar</h2><span class="counter-label" id="selectedCount">12 kalibara</span></div>
+      <div class="calibers" id="caliberGrid"></div>
+      <p class="hint"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Dodirni kalibar za +5, +10, +20 ili svoj broj metaka.</span></p>
+    </section>
+    <section id="summary" aria-labelledby="summaryHeading" hidden>
+      <div class="receipt-heading"><span class="receipt-check"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><p class="eyebrow">Obračun gađanja</p><h1 id="summaryHeading" tabindex="-1">Gađanje završeno.</h1></div></div>
+      <article class="receipt" aria-label="Specifikacija gađanja">
+        <div class="receipt-top"><div><div class="receipt-brand">TROFEJ</div><p class="receipt-date" id="receiptDate"></p></div><span class="receipt-mode" id="receiptMode"></span></div>
+        <ul class="receipt-list" id="receiptItems"></ul>
+        <div class="receipt-foot"><div class="receipt-count"><span>Ukupno metaka</span><strong id="receiptCount">0</strong></div><div class="receipt-total"><span class="receipt-total-label">ZA NAPLATU</span><div class="receipt-total-value"><span id="receiptTotal">0,00</span> <small>din</small></div></div></div>
+        <p class="receipt-end">OBRAČUN MUNICIJE</p>
+      </article>
+      <div class="receipt-actions"><button class="secondary" id="copyBtn" type="button"><svg aria-hidden="true"><use href="#i-copy"/></svg>Kopiraj</button><button class="secondary" id="shareBtn" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span id="shareLabel">Podeli</span></button></div>
+      <button class="text-btn edit-btn" id="editBtn" type="button"><svg aria-hidden="true"><use href="#i-back"/></svg>Izmeni gađanje</button>
+    </section>
+  </main>
+  <footer class="dock">
+    <div class="wrap dock-content" id="entryDock">
+      <div class="total-row"><div class="total-meta"><strong id="totalShots">0 metaka</strong><span id="priceMode"><span class="status-dot"></span>Redovne cene</span></div><div class="total-amount"><span id="runningTotal">0,00</span><small>din</small></div></div>
+      <button class="primary" id="finishBtn" type="button" disabled>GOTOVO GAĐANJE<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
+    <div class="wrap" id="summaryDock" hidden><p class="summary-dock-caption">Obračun je spreman.</p><button class="primary" id="newBtn" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>NOVO GAĐANJE</button></div>
+  </footer>
+  <dialog id="quantityDialog" aria-labelledby="sheetTitle" aria-describedby="sheetPrice">
+    <div class="sheet-content">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-heading"><div><p class="eyebrow" style="margin-bottom:5px">Dodaj municiju</p><h2 id="sheetTitle"></h2></div><button class="icon-btn" id="closeSheet" type="button" aria-label="Zatvori unos kalibra" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p id="sheetPrice" class="sheet-price"></p>
+      <div class="qty-card"><button class="step-btn" id="minusOne" type="button" aria-label="Oduzmi jedan metak"><svg aria-hidden="true"><use href="#i-minus"/></svg></button><div class="qty-display"><output id="sheetQty" aria-live="polite">0</output><span>metaka ovog kalibra</span></div><button class="step-btn" id="plusOne" type="button" aria-label="Dodaj jedan metak"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <div class="quick-add" aria-label="Brzo dodavanje"><button type="button" data-add="5" aria-label="Dodaj 5 metaka">+5</button><button type="button" data-add="10" aria-label="Dodaj 10 metaka">+10</button><button type="button" data-add="20" aria-label="Dodaj 20 metaka">+20</button></div>
+      <form id="customForm" class="custom-form" novalidate>
+        <label for="customQty">Ili dodaj svoj broj metaka</label>
+        <div class="custom-row"><input id="customQty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Npr. 7" autocomplete="off" aria-describedby="qtyError"><button class="secondary" type="submit">Dodaj</button></div>
+        <p id="qtyError" class="field-error" aria-live="polite"></p>
+      </form>
+      <div class="sheet-subtotal"><span>Ukupno za ovaj kalibar</span><strong id="sheetSubtotal">0 din</strong></div>
+      <div class="sheet-bottom-actions"><button class="text-btn danger" id="removeCaliber" type="button"><svg aria-hidden="true"><use href="#i-trash"/></svg>Ukloni kalibar</button><button class="text-btn" id="sheetUndo" type="button"><svg aria-hidden="true"><use href="#i-undo"/></svg>Poništi unos</button></div>
+      <button class="primary sheet-done" id="doneSheet" type="button">NASTAVI SA UNOSOM<svg aria-hidden="true"><use href="#i-check"/></svg></button>
+    </div>
+  </dialog>
+  <dialog id="resetDialog" class="compact-dialog" aria-labelledby="resetTitle"><h2 id="resetTitle">Obriši trenutni unos?</h2><p>Sve unete količine biće obrisane i započeće novo gađanje.</p><div class="dialog-actions"><button class="secondary" id="cancelReset" type="button" autofocus>Odustani</button><button class="primary" id="confirmReset" type="button">Obriši unos</button></div></dialog>
+  <dialog id="helpDialog" class="compact-dialog" aria-labelledby="helpTitle"><h2 id="helpTitle">Brz obračun u 4 koraka.</h2><ol class="help-list"><li>Uključi <strong>ČLAN</strong> ako koristiš članske cene. Promena važi za celo gađanje.</li><li>Dodirni kalibar, pa <strong>+5, +10, +20</strong> ili unesi broj i dodirni <strong>Dodaj</strong>. Svaki dodir se sabira.</li><li>Grešku ispravi tasterom <strong>−1</strong>, ukloni kalibar ili poništi poslednji unos tasterom sa strelicom.</li><li>Dodirni <strong>GOTOVO GAĐANJE</strong> za specifikaciju i cenu, pa <strong>NOVO GAĐANJE</strong> za sledećeg strelca.</li></ol><p>Radi bez interneta. Tekući obračun se pamti u ovom pregledaču kada je čuvanje dostupno. Novi obračun počinje sa redovnim cenama.</p><button class="primary" id="closeHelp" type="button" style="margin-top:22px" autofocus>Jasno</button></dialog>
+  <dialog id="copyDialog" class="compact-dialog" aria-labelledby="copyTitle"><h2 id="copyTitle">Tekst obračuna</h2><p>Dodirni i zadrži tekst da ga označiš i kopiraš.</p><textarea id="copyText" readonly style="width:100%;height:240px;margin-top:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 monospace" aria-label="Obračun za kopiranje"></textarea><button class="primary" id="closeCopy" type="button" style="margin-top:16px">Zatvori</button></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="liveTotals" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <script>
+  (() => {
+    'use strict';
+    // Cenovnik sa dostavljene fotografije: leva cena za članove, desna redovna.
+    // .44 MAG je izostavljen po zahtevu; nema dodatnih naknada ni članarine.
+    const CATALOG = Object.freeze([
+      {id:'lr22', name:'.22 LR', member:50, regular:70, memberCode:5, regularCode:6},
+      {id:'mm635', name:'6,35 mm', member:80, regular:90, memberCode:7, regularCode:8},
+      {id:'mm765', name:'7,65 mm', member:100, regular:120, memberCode:9, regularCode:10},
+      {id:'kt9', name:'9 mm KT', member:90, regular:100, memberCode:11, regularCode:12},
+      {id:'para9', name:'9 mm PARA', member:100, regular:120, memberCode:13, regularCode:14},
+      {id:'tt762', name:'7,62 mm TT', member:110, regular:130, memberCode:15, regularCode:16},
+      {id:'spl38', name:'.38 SPL', member:110, regular:130, memberCode:17, regularCode:18},
+      {id:'mag357', name:'.357 MAG', member:140, regular:160, memberCode:19, regularCode:20},
+      {id:'trap12', name:'12 TRAP', desc:'Lovački patron', member:110, regular:130, memberCode:21, regularCode:22},
+      {id:'sw40', name:'.40 S&W', member:110, regular:130, memberCode:23, regularCode:24},
+      {id:'acp45', name:'.45 ACP', member:150, regular:170, memberCode:27, regularCode:28},
+      {id:'x39762', name:'7,62 × 39', member:230, regular:250, memberCode:45, regularCode:46}
+    ]);
+    const STORAGE_KEY = 'trofej-kalkulator-v1';
+    const MAX_QTY = 99999;
+    const $ = id => document.getElementById(id);
+    const nf = new Intl.NumberFormat('sr-Latn-RS');
+    const money = new Intl.NumberFormat('sr-Latn-RS', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const datef = new Intl.DateTimeFormat('sr-Latn-RS', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const emptyState = () => ({version:1,member:false,quantities:{},finished:false,finishedAt:null});
+    let state = emptyState();
+    let undoStack = [];
+    let activeId = null;
+    let storageOK = true;
+    let toastTimer;
+    let liveTimer;
+    const modalIds = ['quantityDialog','resetDialog','helpDialog','copyDialog'];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && saved.version === 1) {
+          state.member = saved.member === true;
+          for (const item of CATALOG) {
+            const q = saved.quantities && saved.quantities[item.id];
+            if (Number.isSafeInteger(q) && q > 0 && q <= MAX_QTY) state.quantities[item.id] = q;
+          }
+          const date = Date.parse(saved.finishedAt);
+          state.finished = saved.finished === true && Object.keys(state.quantities).length > 0 && Number.isFinite(date);
+          state.finishedAt = state.finished ? new Date(date).toISOString() : null;
+        }
+      }
+    } catch (_) { storageOK = false; }
+
+    const unitPrice = item => state.member ? item.member : item.regular;
+    const itemCode = item => state.member ? item.memberCode : item.regularCode;
+    const quantity = id => state.quantities[id] || 0;
+    const lines = () => CATALOG.filter(item => quantity(item.id) > 0).map(item => ({...item,qty:quantity(item.id),price:unitPrice(item),code:itemCode(item),amount:quantity(item.id)*unitPrice(item)}));
+    const totals = () => lines().reduce((total,line) => ({shots:total.shots+line.qty,amount:total.amount+line.amount}), {shots:0,amount:0});
+    const shotText = n => nf.format(n) + (n%10===1 && n%100!==11 ? ' metak' : ' metaka');
+    const clone = value => JSON.parse(JSON.stringify(value));
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); storageOK = true; }
+      catch (_) { storageOK = false; }
+      $('storageWarning').hidden = storageOK;
+    }
+    function checkpoint() {
+      undoStack.push(clone(state));
+      if (undoStack.length > 50) undoStack.shift();
+    }
+    function notify(message) {
+      clearTimeout(toastTimer);
+      const toast = $('toast');
+      const modal = modalIds.map($).find(el => el.open);
+      (modal || document.body).appendChild(toast);
+      toast.textContent = message;
+      toast.hidden = false;
+      toastTimer = setTimeout(() => {toast.hidden = true;}, 2300);
+    }
+    function announceTotals() {
+      clearTimeout(liveTimer);
+      liveTimer = setTimeout(() => {
+        const total = totals();
+        $('liveTotals').textContent = 'Ukupno ' + shotText(total.shots) + ', ' + money.format(total.amount) + ' dinara.';
+      }, 250);
+    }
+    function openModal(dialog) {
+      dialog.showModal();
+      document.body.classList.add('modal-open');
+    }
+    function closeModal(dialog) { dialog.close(); }
+    modalIds.map($).forEach(dialog => {
+      dialog.addEventListener('close', () => {
+        if (!modalIds.map($).some(el => el.open)) document.body.classList.remove('modal-open');
+        const toast = $('toast');
+        if (dialog.contains(toast)) document.body.appendChild(toast);
+        toast.hidden = true;
+        if (dialog.id === 'quantityDialog') {
+          activeId = null;
+          $('customQty').value = '';
+          $('qtyError').textContent = '';
+          $('customQty').removeAttribute('aria-invalid');
+        }
+      });
+      dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeModal(dialog);
+      });
+    });
+
+    const grid = $('caliberGrid');
+    const cards = new Map();
+    for (const item of CATALOG) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'caliber';
+      button.dataset.id = item.id;
+      button.setAttribute('aria-haspopup','dialog');
+      button.innerHTML = '<span class="caliber-name"></span>' + (item.desc ? '<span class="caliber-desc"></span>' : '') + '<svg class="caliber-plus" aria-hidden="true"><use href="#i-plus"/></svg><span class="caliber-price"></span><span class="caliber-qty" hidden><b></b><span></span></span>';
+      button.querySelector('.caliber-name').textContent = item.name;
+      if (item.desc) button.querySelector('.caliber-desc').textContent = item.desc;
+      button.addEventListener('click', () => openCaliber(item.id));
+      grid.appendChild(button);
+      cards.set(item.id, button);
+    }
+
+    function render() {
+      const total = totals();
+      const selected = lines().length;
+      $('memberToggle').checked = state.member;
+      $('memberCard').classList.toggle('on',state.member);
+      $('memberCaption').textContent = state.member ? 'Uključeno · članske cene' : 'Isključeno · redovne cene';
+      $('selectedCount').textContent = selected ? selected + ' / 12 izabrano' : '12 kalibara';
+      for (const item of CATALOG) {
+        const card = cards.get(item.id), q = quantity(item.id);
+        card.classList.toggle('has-qty',q > 0);
+        card.querySelector('.caliber-price').textContent = nf.format(unitPrice(item)) + ' din / metak';
+        const badge = card.querySelector('.caliber-qty');
+        badge.hidden = q === 0;
+        badge.querySelector('b').textContent = shotText(q);
+        badge.querySelector('span').textContent = nf.format(q*unitPrice(item)) + ' din';
+        card.setAttribute('aria-label',item.name + (item.desc ? ', '+item.desc : '') + ', ' + unitPrice(item) + ' dinara po metku, uneto ' + shotText(q));
+      }
+      $('totalShots').textContent = shotText(total.shots);
+      $('priceMode').replaceChildren();
+      const dot = document.createElement('span');dot.className = 'status-dot';
+      $('priceMode').append(dot,document.createTextNode(state.member ? 'Članske cene' : 'Redovne cene'));
+      $('runningTotal').textContent = money.format(total.amount);
+      $('finishBtn').disabled = total.shots === 0;
+      $('undoBtn').disabled = undoStack.length === 0;
+      $('resetBtn').disabled = total.shots === 0 && !state.member;
+      $('undoBtn').hidden = state.finished;
+      $('resetBtn').hidden = state.finished;
+      $('calculator').hidden = state.finished;
+      $('entryDock').hidden = state.finished;
+      $('summary').hidden = !state.finished;
+      $('summaryDock').hidden = !state.finished;
+      $('storageWarning').hidden = storageOK;
+      if (activeId) renderSheet();
+      if (state.finished) renderReceipt();
+    }
+    function openCaliber(id) {
+      if (state.finished) return;
+      activeId = id;
+      $('customQty').value = '';
+      $('qtyError').textContent = '';
+      $('customQty').removeAttribute('aria-invalid');
+      renderSheet();
+      openModal($('quantityDialog'));
+    }
+    function renderSheet() {
+      const item = CATALOG.find(item => item.id === activeId);
+      if (!item) return;
+      const q = quantity(item.id);
+      $('sheetTitle').textContent = item.name;
+      $('sheetPrice').textContent = nf.format(unitPrice(item)) + ' din / metak · ' + (state.member ? 'članska cena' : 'redovna cena') + ' · šifra ' + itemCode(item);
+      $('sheetQty').textContent = nf.format(q);
+      $('sheetSubtotal').textContent = nf.format(q*unitPrice(item)) + ' din';
+      $('minusOne').disabled = q === 0;
+      $('plusOne').disabled = q >= MAX_QTY;
+      $('removeCaliber').disabled = q === 0;
+      $('sheetUndo').disabled = undoStack.length === 0;
+    }
+    function setQuantity(id,newQty) {
+      if (state.finished || !CATALOG.some(item => item.id === id) || !Number.isSafeInteger(newQty) || newQty < 0 || newQty > MAX_QTY || newQty === quantity(id)) return false;
+      checkpoint();
+      if (newQty === 0) delete state.quantities[id]; else state.quantities[id] = newQty;
+      save();render();announceTotals();
+      return true;
+    }
+    function addQty(n) {
+      if (!activeId || !Number.isSafeInteger(n) || n <= 0 || state.finished) return false;
+      if (quantity(activeId)+n > MAX_QTY) {
+        $('qtyError').textContent = 'Najviše 99.999 metaka po kalibru.';
+        return false;
+      }
+      $('qtyError').textContent = '';
+      $('customQty').removeAttribute('aria-invalid');
+      return setQuantity(activeId,quantity(activeId)+n);
+    }
+    function undo() {
+      if (!undoStack.length || state.finished) return;
+      state = undoStack.pop();
+      save();render();announceTotals();
+      notify('Poslednji unos je poništen.');
+    }
+    function startNew() {
+      state = emptyState();undoStack = [];activeId = null;
+      save();render();
+      window.scrollTo({top:0,behavior:'instant'});
+      $('mainHeading').setAttribute('tabindex','-1');
+      $('mainHeading').focus({preventScroll:true});
+      notify('Novo gađanje · redovne cene');
+    }
+    function finish() {
+      if (totals().shots === 0) return;
+      state.finished = true;
+      state.finishedAt = new Date().toISOString();
+      save();render();
+      window.scrollTo({top:0,behavior:'instant'});
+      $('summaryHeading').focus({preventScroll:true});
+    }
+    function renderReceipt() {
+      const total = totals();
+      $('receiptDate').textContent = datef.format(new Date(state.finishedAt));
+      $('receiptMode').textContent = state.member ? 'ČLANSKE CENE' : 'REDOVNE CENE';
+      $('receiptMode').classList.toggle('member',state.member);
+      const list = $('receiptItems');list.replaceChildren();
+      for (const line of lines()) {
+        const li = document.createElement('li');li.className = 'receipt-item';
+        const row = document.createElement('div');row.className = 'receipt-line';
+        const name = document.createElement('span');name.textContent = line.name;
+        const amount = document.createElement('span');amount.textContent = nf.format(line.amount)+' din';
+        row.append(name,amount);
+        const detail = document.createElement('p');detail.className = 'receipt-detail';
+        detail.textContent = nf.format(line.qty)+' × '+nf.format(line.price)+' din / metak · šifra '+line.code;
+        li.append(row,detail);list.appendChild(li);
+      }
+      $('receiptCount').textContent = nf.format(total.shots);
+      $('receiptTotal').textContent = money.format(total.amount);
+    }
+    function receiptText() {
+      const total = totals();
+      return ['TROFEJ — OBRAČUN GAĐANJA',datef.format(new Date(state.finishedAt)),state.member ? 'ČLANSKE CENE' : 'REDOVNE CENE','',...lines().map(line => line.name+' (šifra '+line.code+'): '+nf.format(line.qty)+' × '+nf.format(line.price)+' din = '+nf.format(line.amount)+' din'),'', 'Ukupno metaka: '+nf.format(total.shots),'ZA NAPLATU: '+money.format(total.amount)+' din'].join('\n');
+    }
+    async function copyReceipt() {
+      const text = receiptText();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          notify('Obračun je kopiran.');return;
+        }
+      } catch (_) { /* Lokalni fajl može ograničiti Clipboard API. */ }
+      const temp = document.createElement('textarea');temp.value = text;
+      temp.setAttribute('readonly','');temp.style.cssText='position:fixed;left:-9999px;top:0;font-size:16px';
+      document.body.appendChild(temp);temp.select();temp.setSelectionRange(0,text.length);
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch (_) { /* Ručno kopiranje ispod. */ }
+      temp.remove();
+      if (copied) notify('Obračun je kopiran.');
+      else { $('copyText').value = text;openModal($('copyDialog'));$('copyText').focus();$('copyText').select(); }
+    }
+
+    $('memberToggle').addEventListener('change',event => {
+      if (state.finished) return;
+      checkpoint();state.member = event.target.checked;save();render();announceTotals();
+      if (totals().shots > 0) notify(state.member ? 'Primenjene su članske cene.' : 'Primenjene su redovne cene.');
+    });
+    document.querySelectorAll('[data-add]').forEach(button => button.addEventListener('click',() => addQty(Number(button.dataset.add))));
+    $('plusOne').addEventListener('click',() => addQty(1));
+    $('minusOne').addEventListener('click',() => {if(activeId)setQuantity(activeId,quantity(activeId)-1);});
+    $('removeCaliber').addEventListener('click',() => {
+      if (activeId && setQuantity(activeId,0)) notify('Kalibar je uklonjen iz obračuna.');
+    });
+    $('customForm').addEventListener('submit',event => {
+      event.preventDefault();
+      const value = $('customQty').value.trim();
+      if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value)<1 || Number(value)>MAX_QTY) {
+        $('qtyError').textContent = 'Unesi ceo broj od 1 do 99.999.';
+        $('customQty').setAttribute('aria-invalid','true');$('customQty').focus();return;
+      }
+      if (addQty(Number(value))) { $('customQty').value = '';$('customQty').blur(); }
+    });
+    $('customQty').addEventListener('input',() => { $('qtyError').textContent = '';$('customQty').removeAttribute('aria-invalid'); });
+    $('undoBtn').addEventListener('click',undo);$('sheetUndo').addEventListener('click',undo);
+    $('closeSheet').addEventListener('click',() => closeModal($('quantityDialog')));
+    $('doneSheet').addEventListener('click',() => closeModal($('quantityDialog')));
+    $('resetBtn').addEventListener('click',() => openModal($('resetDialog')));
+    $('cancelReset').addEventListener('click',() => closeModal($('resetDialog')));
+    $('confirmReset').addEventListener('click',() => {closeModal($('resetDialog'));startNew();});
+    $('helpBtn').addEventListener('click',() => openModal($('helpDialog')));
+    $('closeHelp').addEventListener('click',() => closeModal($('helpDialog')));
+    $('closeCopy').addEventListener('click',() => closeModal($('copyDialog')));
+    $('finishBtn').addEventListener('click',finish);
+    $('newBtn').addEventListener('click',startNew);
+    $('editBtn').addEventListener('click',() => {
+      state.finished = false;state.finishedAt = null;save();render();
+      window.scrollTo({top:0,behavior:'instant'});$('memberToggle').focus({preventScroll:true});
+    });
+    $('copyBtn').addEventListener('click',copyReceipt);
+    if (!navigator.share) $('shareLabel').textContent = 'U tekst';
+    $('shareBtn').addEventListener('click',async () => {
+      if (navigator.share) {
+        try { await navigator.share({title:'Trofej — obračun gađanja',text:receiptText()}); }
+        catch (error) { if (error.name !== 'AbortError') await copyReceipt(); }
+      } else {
+        $('copyText').value = receiptText();openModal($('copyDialog'));
+      }
+    });
+    // Probe also detects a browser that allows reading but blocks writing.
+    save();render();
+  })();
+  </script>
+</body>
+</html>
